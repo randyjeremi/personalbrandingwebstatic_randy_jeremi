@@ -79,12 +79,50 @@
         </main>
     </div>
 
+    {{-- Dialog konfirmasi hapus (tidak memakai confirm() bawaan browser yang bisa diblokir). --}}
+    <dialog class="confirm" id="confirm-dialog" aria-labelledby="confirm-title">
+        <form method="dialog" class="confirm__box">
+            <span class="lb lb--red" aria-hidden="true">!</span>
+            <h2 id="confirm-title">Hapus data?</h2>
+            <p id="confirm-message"></p>
+            <div class="form-actions">
+                <button value="cancel" class="btn btn--ghost" autofocus>Batal</button>
+                <button value="ok" class="btn btn--danger-solid">Ya, hapus</button>
+            </div>
+        </form>
+    </dialog>
+
     <script>
-        // Konfirmasi sebelum menghapus data.
-        document.addEventListener('submit', function (e) {
-            var msg = e.target.getAttribute('data-confirm');
-            if (msg && !confirm(msg)) { e.preventDefault(); }
-        });
+        // Konfirmasi sebelum menghapus data: form dengan atribut data-confirm baru dikirim setelah klik "Ya, hapus".
+        (function () {
+            var dialog = document.getElementById('confirm-dialog');
+            var pending = null;
+
+            document.addEventListener('submit', function (e) {
+                var form = e.target;
+                var msg = form.getAttribute('data-confirm');
+                if (!msg || form.dataset.confirmed === '1') return;
+
+                e.preventDefault();
+                pending = form;
+                document.getElementById('confirm-message').textContent = msg;
+                dialog.returnValue = '';
+                dialog.showModal();
+            });
+
+            dialog.addEventListener('close', function () {
+                if (dialog.returnValue === 'ok' && pending) {
+                    pending.dataset.confirmed = '1';
+                    pending.submit();
+                }
+                pending = null;
+            });
+
+            // Klik di luar kotak = batal.
+            dialog.addEventListener('click', function (e) {
+                if (e.target === dialog) dialog.close('cancel');
+            });
+        })();
         // Pratinjau gambar sebelum diunggah.
         document.addEventListener('change', function (e) {
             var input = e.target;
