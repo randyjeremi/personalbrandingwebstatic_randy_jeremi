@@ -66,7 +66,7 @@ php artisan key:generate
 
 > **Upload sampai 5MB:** pastikan `php.ini` memiliki `upload_max_filesize = 6M` dan `post_max_size = 64M` (bawaan PHP hanya 2M).
 
-> **Catatan hosting:** konfigurasi Render/Codespaces dari AFL-1 (`Dockerfile`, `render.yaml`, `.devcontainer/`) belum menyertakan server MySQL. Untuk deploy, tambahkan database MySQL eksternal lalu isi variabel `DB_*` di environment hosting.
+> **Catatan hosting:** konfigurasi hosting dari AFL-1 (`Dockerfile`, `render.yaml`, `.devcontainer/`) belum menyertakan server MySQL. Untuk deploy, tambahkan database MySQL eksternal lalu isi variabel `DB_*` di environment hosting.
 
 ---
 
@@ -248,7 +248,7 @@ Test memakai SQLite in-memory + `Storage::fake()` sehingga tidak menyentuh datab
 
 Proyek ini dikerjakan dengan bantuan **Claude (Anthropic)** sebagai asisten:
 
-- **AFL-1:** menganalisis referensi desain, menyusun data profil dari LinkedIn, membantu menulis controller, view, komponen Blade, CSS, JavaScript, serta fitur multi bahasa & tema.
+- **AFL-1:** menganalisis referensi desain (gaya Swiss/subway) menjadi konsep visual, menyusun data profil dari LinkedIn ke dalam struktur array, serta membantu membuat fitur multi bahasa dan tema.
 - **AFL-2:** membantu merancang skema database & relationship, menulis migration, model, factory, seeder, controller CRUD admin, form request, komponen Blade admin, fitur upload, search/sort/pagination, komentar, serta feature test; juga membantu instalasi MySQL di laptop.
 
 Seluruh kode sudah saya pelajari dan dapat saya jelaskan, termasuk alur route → controller → model → view, cara kerja relationship & eager loading, query scope untuk search/sort, pagination dengan query string, serta pengelolaan file upload.
