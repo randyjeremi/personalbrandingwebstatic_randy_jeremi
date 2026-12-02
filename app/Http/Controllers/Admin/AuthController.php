@@ -25,8 +25,9 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withInput($request->only('email', 'remember'))
+        // Tanpa "ingat saya": login hanya berlaku selama sesi (habis saat browser ditutup / tidak aktif 60 menit).
+        if (! Auth::attempt($credentials)) {
+            return back()->withInput($request->only('email'))
                 ->withErrors(['email' => 'Email atau password salah.']);
         }
 
@@ -41,6 +42,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('success', 'Anda sudah keluar.');
+        return redirect()->route('home');
     }
 }

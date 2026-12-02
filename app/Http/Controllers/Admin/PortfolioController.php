@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\HandlesBulkDelete;
 use App\Http\Controllers\Admin\Concerns\ManagesUploads;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PortfolioRequest;
 use App\Models\Portfolio;
 use App\Models\Technology;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,19 +21,25 @@ use Illuminate\View\View;
  */
 class PortfolioController extends Controller
 {
-    use ManagesUploads;
+    use HandlesBulkDelete, ManagesUploads;
 
     public function index(Request $request): View
     {
-        $portfolios = Portfolio::query()
+        $portfolios = $this->filtered($request)
             ->with('technologies')
-            ->search($request->query('q'))
-            ->inCategory($request->query('category'))
             ->sorted($request->query('sort'))
             ->paginate(10)
             ->withQueryString();
 
         return view('admin.portfolios.index', ['portfolios' => $portfolios]);
+    }
+
+    /** Query daftar sesuai pencarian & filter (dipakai index dan hapus massal). */
+    private function filtered(Request $request): Builder
+    {
+        return Portfolio::query()
+            ->search($request->input('q'))
+            ->inCategory($request->input('category'));
     }
 
     public function create(): View
@@ -101,15 +109,27 @@ class PortfolioController extends Controller
 
     public function destroy(Portfolio $portfolio): RedirectResponse
     {
+        $this->deleteOne($portfolio);
+
+        return redirect()->route('admin.portfolios.index')
+            ->with('success', "Portofolio \"{$portfolio->title}\" berhasil dihapus.");
+    }
+
+    /** Hapus semua portofolio yang dicentang (atau semua hasil pencarian). */
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        return $this->bulkDelete($request, Portfolio::class, $this->filtered($request),
+            fn (Portfolio $portfolio) => $this->deleteOne($portfolio), 'portofolio', 'admin.portfolios.index');
+    }
+
+    private function deleteOne(Portfolio $portfolio): bool
+    {
         // Hapus semua file terkait agar tidak meninggalkan file yang tidak terpakai.
         $this->deleteUpload($portfolio->image);
         $portfolio->images->each(fn ($image) => $this->deleteUpload($image->path));
         Storage::disk('public')->deleteDirectory("portfolios/{$portfolio->id}");   // folder galeri
 
-        $portfolio->delete();   // baris pivot & galeri ikut terhapus (cascadeOnDelete)
-
-        return redirect()->route('admin.portfolios.index')
-            ->with('success', "Portofolio \"{$portfolio->title}\" berhasil dihapus.");
+        return (bool) $portfolio->delete();   // baris pivot & galeri ikut terhapus (cascadeOnDelete)
     }
 
     /** Kolom biasa dari form. */

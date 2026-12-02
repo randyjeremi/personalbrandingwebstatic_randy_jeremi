@@ -23,10 +23,12 @@
 
     <p class="result-count">{{ $portfolios->total() }} portofolio @if (request('q')) untuk “{{ request('q') }}” @endif</p>
 
+    <x-admin.bulk-bar :action="route('admin.portfolios.bulk-destroy')" label="portofolio" :total="$portfolios->total()" />
+
     <div class="table-wrap">
         <table class="table">
             <thead>
-                <tr>
+                <tr><x-admin.check-all />
                     <th>Gambar</th>
                     <th>Judul</th>
                     <th>Kategori</th>
@@ -38,6 +40,7 @@
             <tbody>
                 @forelse ($portfolios as $portfolio)
                     <tr>
+                        <x-admin.row-check :id="$portfolio->id" :label="$portfolio->title" />
                         <td data-label="Gambar">
                             @if ($portfolio->image_path)
                                 <img src="{{ asset($portfolio->image_path) }}" alt="" class="thumb">
@@ -60,7 +63,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="empty">Tidak ada portofolio yang cocok. <a href="{{ route('admin.portfolios.create') }}">Tambah baru</a></td></tr>
+                    <tr><td colspan="7" class="empty">Tidak ada portofolio yang cocok. <a href="{{ route('admin.portfolios.create') }}">Tambah baru</a></td></tr>
                 @endforelse
             </tbody>
         </table>

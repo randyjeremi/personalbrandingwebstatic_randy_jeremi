@@ -10,12 +10,15 @@
 @section('content')
     <x-admin.toolbar placeholder="Cari teknologi..." :sorts="['name' => 'Nama A–Z', 'used' => 'Paling sering dipakai']" />
 
+    <x-admin.bulk-bar :action="route('admin.technologies.bulk-destroy')" label="teknologi" :total="$technologies->total()" />
+
     <div class="table-wrap">
         <table class="table">
-            <thead><tr><th>Nama</th><th>Slug</th><th>Dipakai di</th><th class="t-right">Aksi</th></tr></thead>
+            <thead><tr><x-admin.check-all /><th>Nama</th><th>Slug</th><th>Dipakai di</th><th class="t-right">Aksi</th></tr></thead>
             <tbody>
                 @forelse ($technologies as $technology)
                     <tr>
+                        <x-admin.row-check :id="$technology->id" :label="$technology->name" />
                         <td data-label="Nama"><strong>{{ $technology->name }}</strong></td>
                         <td data-label="Slug" class="muted">{{ $technology->slug }}</td>
                         <td data-label="Dipakai di">{{ $technology->portfolios_count }} portofolio</td>
@@ -26,7 +29,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="empty">Belum ada teknologi.</td></tr>
+                    <tr><td colspan="5" class="empty">Belum ada teknologi.</td></tr>
                 @endforelse
             </tbody>
         </table>

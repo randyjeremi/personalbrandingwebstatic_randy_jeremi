@@ -36,7 +36,6 @@
             <x-admin.field name="password" label="Password" required>
                 <input type="password" id="password" name="password" required autocomplete="current-password">
             </x-admin.field>
-            <label class="check"><input type="checkbox" name="remember" value="1" @checked(old('remember'))> Ingat saya</label>
             <button type="submit" class="btn btn--dark btn--block">Masuk</button>
         </form>
 

@@ -1061,3 +1061,15 @@ a.pagination__item:hover { border-color: var(--fg); }
 .comment__meta { font-size: 14px; color: var(--fg-2); margin-bottom: 4px; }
 .comment__meta strong { color: var(--fg); }
 .comment__body { overflow-wrap: anywhere; }
+
+/* ---------- 31. Tautan admin di menu & footer ---------- */
+.menu__admin {
+    justify-self: start; display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--block-rule);
+    color: var(--on-block); font-weight: 600;
+}
+.menu__admin:hover { border-color: var(--on-block); }
+.admin-link__icon { font-size: 12px; }
+.footer__admin { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.footer__admin .admin-link__icon { display: none; }
+.footer__admin:hover { color: var(--on-block); }

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\HandlesBulkDelete;
 use App\Http\Controllers\Controller;
 use App\Models\Experience;
 use App\Models\Portfolio;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -15,10 +17,23 @@ use Illuminate\View\View;
  */
 class ExperienceController extends Controller
 {
+    use HandlesBulkDelete;
+
+    private function filtered(Request $request): Builder
+    {
+        return Experience::query()
+            ->when($request->input('q'), fn ($q, $k) => $q->where(fn ($q) => $q->where('title', 'like', "%{$k}%")->orWhere('organization', 'like', "%{$k}%")));
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        return $this->bulkDelete($request, Experience::class, $this->filtered($request),
+            fn (Experience $experience) => (bool) $experience->delete(), 'pengalaman', 'admin.experiences.index');
+    }
+
     public function index(Request $request): View
     {
-        $experiences = Experience::query()
-            ->when($request->query('q'), fn ($q, $k) => $q->where(fn ($q) => $q->where('title', 'like', "%{$k}%")->orWhere('organization', 'like', "%{$k}%")))
+        $experiences = $this->filtered($request)
             ->orderBy('sort_order')->orderBy('id')
             ->paginate(15)
             ->withQueryString();

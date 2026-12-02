@@ -21,6 +21,7 @@ return [
     'header_cta' => 'Get in Touch',
     'menu' => 'Menu',
     'close' => 'Close',
+    'admin' => ['login' => 'Admin login', 'panel' => 'Admin panel'],
 
     'language' => 'Language',
     'theme' => 'Theme',

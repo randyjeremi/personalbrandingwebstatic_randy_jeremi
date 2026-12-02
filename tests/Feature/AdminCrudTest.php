@@ -96,8 +96,13 @@ class AdminCrudTest extends TestCase
         $this->get('/portfolio?q=Linkara')->assertOk()->assertSee('Linkara Brandketing')->assertDontSee('HappyFresh UI/UX');
         $this->get('/blog?page=2')->assertOk();
 
-        $titles = Portfolio::query()->sorted('title_asc')->pluck('title');
-        $this->assertSame($titles->sort(SORT_NATURAL | SORT_FLAG_CASE)->values()->first(), $titles->first());
+        // Urutan A–Z harus kebalikan persis dari Z–A (tidak bergantung aturan huruf besar/kecil database).
+        $asc = Portfolio::query()->sorted('title_asc')->pluck('title')->all();
+        $desc = Portfolio::query()->sorted('title_desc')->pluck('title')->all();
+        $this->assertSame($asc, array_reverse($desc));
+
+        $newest = Portfolio::query()->sorted('newest')->first();
+        $this->assertSame(substr((string) Portfolio::query()->max('published_at'), 0, 10), $newest->published_at->toDateString());
     }
 
     public function test_category_in_use_cannot_be_deleted(): void
@@ -106,6 +111,46 @@ class AdminCrudTest extends TestCase
 
         $this->actingAs($this->admin())->delete("/admin/categories/{$category->id}")->assertSessionHas('error');
         $this->assertModelExists($category);
+    }
+
+    public function test_bulk_delete_selected_portfolios_removes_files(): void
+    {
+        $targets = Portfolio::query()->whereNotNull('image')->take(2)->get();
+        $keep = Portfolio::query()->whereKeyNot($targets->modelKeys())->first();
+
+        $this->actingAs($this->admin())->delete('/admin/portfolios/bulk', ['ids' => $targets->modelKeys()])
+            ->assertRedirect('/admin/portfolios')->assertSessionHas('success', '2 portofolio berhasil dihapus.');
+
+        foreach ($targets as $portfolio) {
+            $this->assertModelMissing($portfolio);
+            Storage::disk('public')->assertMissing($portfolio->image);
+        }
+        $this->assertModelExists($keep);
+    }
+
+    public function test_bulk_delete_all_only_hits_search_results(): void
+    {
+        $matching = Blog::query()->search('Tipografi')->count();
+        $total = Blog::query()->count();
+
+        $this->actingAs($this->admin())->delete('/admin/blogs/bulk', ['all' => 1, 'q' => 'Tipografi'])->assertRedirect();
+
+        $this->assertSame(0, Blog::query()->search('Tipografi')->count());
+        $this->assertSame($total - $matching, Blog::query()->count());
+    }
+
+    public function test_bulk_delete_skips_categories_in_use_and_requires_selection(): void
+    {
+        $used = Category::query()->has('blogs')->firstOrFail();
+        $unused = Category::factory()->create();
+
+        $this->actingAs($this->admin())->delete('/admin/categories/bulk', ['ids' => [$used->id, $unused->id]])
+            ->assertSessionHas('success')->assertSessionHas('error');
+
+        $this->assertModelExists($used);
+        $this->assertModelMissing($unused);
+
+        $this->delete('/admin/comments/bulk', [])->assertSessionHas('error', 'Pilih minimal satu data untuk dihapus.');
     }
 
     public function test_visitor_can_comment(): void

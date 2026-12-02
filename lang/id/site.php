@@ -22,6 +22,7 @@ return [
     'header_cta' => 'Hubungi Saya',
     'menu' => 'Menu',
     'close' => 'Tutup',
+    'admin' => ['login' => 'Masuk admin', 'panel' => 'Panel admin'],
 
     'language' => 'Bahasa',
     'theme' => 'Tema',

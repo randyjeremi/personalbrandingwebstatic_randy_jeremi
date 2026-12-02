@@ -10,12 +10,15 @@
 @section('content')
     <p class="result-count">Tampil di halaman Kontak, menu, dan footer — diurutkan berdasarkan kolom urutan.</p>
 
+    <x-admin.bulk-bar :action="route('admin.social-links.bulk-destroy')" label="kontak" :total="$links->count()" />
+
     <div class="table-wrap">
         <table class="table">
-            <thead><tr><th>Lencana</th><th>Platform</th><th>URL</th><th>Urutan</th><th class="t-right">Aksi</th></tr></thead>
+            <thead><tr><x-admin.check-all /><th>Lencana</th><th>Platform</th><th>URL</th><th>Urutan</th><th class="t-right">Aksi</th></tr></thead>
             <tbody>
                 @forelse ($links as $link)
                     <tr>
+                        <x-admin.row-check :id="$link->id" :label="$link->name" />
                         <td data-label="Lencana"><span class="lb lb--{{ $link->color }}">{{ $link->letter }}</span></td>
                         <td data-label="Platform"><strong>{{ $link->name }}</strong><div class="muted small">{{ $link->handle }}</div></td>
                         <td data-label="URL" class="small wrap"><a href="{{ $link->url }}" target="_blank" rel="noopener">{{ $link->url }}</a></td>
@@ -26,7 +29,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="empty">Belum ada kontak media sosial.</td></tr>
+                    <tr><td colspan="6" class="empty">Belum ada kontak media sosial.</td></tr>
                 @endforelse
             </tbody>
         </table>

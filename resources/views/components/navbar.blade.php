@@ -40,6 +40,7 @@
         </ul>
 
         <div class="menu__foot">
+            <x-admin-link class="menu__admin" tabindex="-1" />
             <x-preferences class="menu__prefs" />
             <a href="mailto:{{ site_email() }}" tabindex="-1">{{ site_email() }}</a>
             <div class="menu__socials">

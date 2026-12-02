@@ -62,11 +62,24 @@ php artisan key:generate
    php artisan storage:link
    php artisan serve
    ```
-4. Buka **http://localhost:8000** (website publik) dan **http://localhost:8000/login** (admin) dengan email & password dari `ADMIN_EMAIL` / `ADMIN_PASSWORD` di `.env`.
+4. Buka **http://localhost:8000** (website publik) dan **http://localhost:8000/login** (admin) dengan email & password dari `ADMIN_EMAIL` / `ADMIN_PASSWORD` di `.env`. Tautan "Masuk admin" juga ada di menu dan footer website.
+
+> **Keamanan admin:** semua halaman `/admin/*` wajib login (middleware `auth`), tidak ada halaman daftar akun, dan login dibatasi 5 percobaan per menit. Login tidak "diingat": sesi berakhir saat browser ditutup atau setelah 60 menit tidak aktif. Halaman admin tidak disimpan di cache browser, jadi setelah logout tombol *Back* tidak menampilkannya lagi. **Segera ganti password bawaan** lewat menu **Admin → Ganti Password**.
 
 > **Upload sampai 5MB:** pastikan `php.ini` memiliki `upload_max_filesize = 6M` dan `post_max_size = 64M` (bawaan PHP hanya 2M).
 
-> **Catatan hosting:** konfigurasi hosting dari AFL-1 (`Dockerfile`, `render.yaml`, `.devcontainer/`) belum menyertakan server MySQL. Untuk deploy, tambahkan database MySQL eksternal lalu isi variabel `DB_*` di environment hosting.
+### Menjalankan langsung dari GitHub (Codespaces)
+
+Website ini butuh PHP + MySQL, jadi tidak bisa memakai GitHub Pages (yang hanya untuk file HTML statis). Sebagai gantinya repo ini sudah disiapkan untuk **GitHub Codespaces**, yang menjalankan PHP 8.4 dan MySQL 8.4 di server GitHub tanpa install apa pun di laptop:
+
+1. Buka repository di GitHub → tombol hijau **Code** → tab **Codespaces** → **Create codespace on main**.
+2. Tunggu ±3–5 menit. Script `.devcontainer/setup.sh` otomatis menjalankan `composer install`, membuat `.env`, `migrate`, `db:seed`, dan `storage:link`.
+3. Website menyala di port **8000** dan terbuka otomatis (atau buka tab **PORTS** → port 8000 → ikon 🌐). Login admin memakai `ADMIN_EMAIL` / `ADMIN_PASSWORD` dari `.env`.
+4. Agar link bisa dibuka orang lain (misalnya dosen), di tab **PORTS** klik kanan port 8000 → **Port Visibility → Public**.
+
+> Codespace berhenti otomatis jika tidak dipakai ±30 menit; buka lagi dari menu Codespaces dan website menyala kembali dengan data yang sama.
+
+> **Catatan:** `Dockerfile` & `render.yaml` adalah konfigurasi hosting dari AFL-1 dan belum menyertakan MySQL. Untuk deploy permanen, tambahkan database MySQL eksternal lalu isi variabel `DB_*` di environment hosting.
 
 ---
 

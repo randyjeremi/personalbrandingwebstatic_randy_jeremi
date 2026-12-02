@@ -33,6 +33,7 @@
             ['route' => 'admin.experiences.index', 'match' => 'admin.experiences.*', 'label' => 'Pengalaman', 'letter' => 'E', 'color' => 'pink'],
             ['route' => 'admin.social-links.index', 'match' => 'admin.social-links.*', 'label' => 'Media Sosial', 'letter' => 'S', 'color' => 'blue'],
             ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'label' => 'Pengaturan & Banner', 'letter' => '⚙', 'color' => 'ink'],
+            ['route' => 'admin.password.edit', 'match' => 'admin.password.*', 'label' => 'Ganti Password', 'letter' => '🔒', 'color' => 'ink'],
         ];
     @endphp
 
@@ -123,6 +124,78 @@
                 if (e.target === dialog) dialog.close('cancel');
             });
         })();
+        // Pilih satu/lebih/semua baris untuk dihapus sekaligus.
+        (function () {
+            var bar = document.querySelector('[data-bulk]');
+            if (!bar) return;
+
+            var rows = Array.prototype.slice.call(document.querySelectorAll('[data-row-check]'));
+            var checkAll = document.querySelector('[data-check-all]');
+            var allInput = bar.querySelector('[data-bulk-all]');
+            var everythingBtn = bar.querySelector('[data-bulk-select-everything]');
+            var countEl = bar.querySelector('[data-bulk-count]');
+            var total = parseInt(bar.dataset.total, 10) || 0;
+            var label = bar.dataset.label;
+            var lastClicked = null;
+
+            if (!rows.length && checkAll) { checkAll.disabled = true; }
+
+            function update() {
+                var checked = rows.filter(function (r) { return r.checked; }).length;
+                var everything = allInput.value === '1';
+                var count = everything ? total : checked;
+
+                rows.forEach(function (r) { r.closest('tr').classList.toggle('is-selected', r.checked); });
+                if (checkAll) {
+                    checkAll.checked = checked > 0 && checked === rows.length;
+                    checkAll.indeterminate = checked > 0 && checked < rows.length;
+                }
+
+                countEl.textContent = count;
+                bar.hidden = count === 0;
+                // Tawarkan "pilih semua hasil" jika seluruh baris halaman ini sudah dicentang tapi masih ada di halaman lain.
+                everythingBtn.hidden = everything || !(checked === rows.length && total > rows.length);
+                bar.classList.toggle('is-everything', everything);
+                bar.setAttribute('data-confirm', 'Yakin ingin menghapus ' + count + ' ' + label + '? Tindakan ini tidak bisa dibatalkan.');
+            }
+
+            function resetEverything() { allInput.value = '0'; }
+
+            rows.forEach(function (row) {
+                row.addEventListener('click', function (e) {
+                    // Shift+klik: centang/hapus centang semua baris di antara klik terakhir dan baris ini.
+                    if (e.shiftKey && lastClicked && lastClicked !== row) {
+                        var a = rows.indexOf(lastClicked), b = rows.indexOf(row);
+                        rows.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(function (r) { r.checked = row.checked; });
+                    }
+                    lastClicked = row;
+                });
+                row.addEventListener('change', function () { resetEverything(); update(); });
+            });
+
+            if (checkAll) {
+                checkAll.addEventListener('change', function () {
+                    rows.forEach(function (r) { r.checked = checkAll.checked; });
+                    resetEverything();
+                    update();
+                });
+            }
+
+            everythingBtn.addEventListener('click', function () {
+                rows.forEach(function (r) { r.checked = true; });
+                allInput.value = '1';
+                update();
+            });
+
+            bar.querySelector('[data-bulk-clear]').addEventListener('click', function () {
+                rows.forEach(function (r) { r.checked = false; });
+                resetEverything();
+                update();
+            });
+
+            update();
+        })();
+
         // Pratinjau gambar sebelum diunggah.
         document.addEventListener('change', function (e) {
             var input = e.target;

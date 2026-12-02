@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\HandlesBulkDelete;
 use App\Http\Controllers\Controller;
 use App\Models\Portfolio;
 use App\Models\SocialLink;
@@ -15,6 +16,14 @@ use Illuminate\View\View;
  */
 class SocialLinkController extends Controller
 {
+    use HandlesBulkDelete;
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        return $this->bulkDelete($request, SocialLink::class, SocialLink::query(),
+            fn (SocialLink $link) => (bool) $link->delete(), 'kontak', 'admin.social-links.index');
+    }
+
     public function index(): View
     {
         return view('admin.social-links.index', [

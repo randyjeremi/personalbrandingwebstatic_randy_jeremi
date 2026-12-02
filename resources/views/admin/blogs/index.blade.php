@@ -23,10 +23,12 @@
 
     <p class="result-count">{{ $blogs->total() }} artikel @if (request('q')) untuk “{{ request('q') }}” @endif</p>
 
+    <x-admin.bulk-bar :action="route('admin.blogs.bulk-destroy')" label="artikel" :total="$blogs->total()" />
+
     <div class="table-wrap">
         <table class="table">
             <thead>
-                <tr>
+                <tr><x-admin.check-all />
                     <th>Sampul</th>
                     <th>Judul</th>
                     <th>Kategori</th>
@@ -38,6 +40,7 @@
             <tbody>
                 @forelse ($blogs as $blog)
                     <tr>
+                        <x-admin.row-check :id="$blog->id" :label="$blog->title" />
                         <td data-label="Sampul">
                             @if ($blog->cover_path)
                                 <img src="{{ asset($blog->cover_path) }}" alt="" class="thumb">
@@ -62,7 +65,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="empty">Tidak ada artikel yang cocok. <a href="{{ route('admin.blogs.create') }}">Tulis artikel</a></td></tr>
+                    <tr><td colspan="7" class="empty">Tidak ada artikel yang cocok. <a href="{{ route('admin.blogs.create') }}">Tulis artikel</a></td></tr>
                 @endforelse
             </tbody>
         </table>

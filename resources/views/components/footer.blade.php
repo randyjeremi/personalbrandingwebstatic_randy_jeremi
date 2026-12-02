@@ -45,7 +45,7 @@
     </div>
 
     <div class="footer__bottom">
-        <span>© {{ date('Y') }} {{ config('site.name') }}</span>
+        <span>© {{ date('Y') }} {{ config('site.name') }} · <x-admin-link class="footer__admin" /></span>
         <span>{{ __('site.footer.made_with', ['version' => app()->version()]) }}</span>
     </div>
 

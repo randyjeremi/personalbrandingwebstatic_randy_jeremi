@@ -21,6 +21,7 @@ return [
     'header_cta' => '联系我',
     'menu' => '菜单',
     'close' => '关闭',
+    'admin' => ['login' => '管理员登录', 'panel' => '管理后台'],
 
     'language' => '语言',
     'theme' => '主题',

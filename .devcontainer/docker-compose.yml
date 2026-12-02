@@ -1,0 +1,32 @@
+services:
+  # Container PHP tempat Laravel berjalan.
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    user: vscode
+    volumes:
+      - ..:/workspace:cached
+    # Server website menyala otomatis setiap codespace dibuka (lihat serve.sh).
+    command: bash /workspace/.devcontainer/serve.sh
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Database MySQL (data tetap tersimpan selama codespace tidak dihapus).
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: personal_branding
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mysql-data:

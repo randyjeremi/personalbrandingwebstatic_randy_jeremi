@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\HandlesBulkDelete;
 use App\Http\Controllers\Admin\Concerns\ManagesUploads;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BlogRequest;
 use App\Models\Blog;
 use App\Models\Category;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,15 +18,21 @@ use Illuminate\View\View;
  */
 class BlogController extends Controller
 {
-    use ManagesUploads;
+    use HandlesBulkDelete, ManagesUploads;
+
+    /** Query daftar sesuai pencarian & filter (dipakai index dan hapus massal). */
+    private function filtered(Request $request): Builder
+    {
+        return Blog::query()
+            ->search($request->input('q'))
+            ->inCategory($request->input('category'));
+    }
 
     public function index(Request $request): View
     {
-        $blogs = Blog::query()
+        $blogs = $this->filtered($request)
             ->with('category')
             ->withCount('comments')
-            ->search($request->query('q'))
-            ->inCategory($request->query('category'))
             ->sorted($request->query('sort'))
             ->paginate(10)
             ->withQueryString();
@@ -81,10 +89,23 @@ class BlogController extends Controller
 
     public function destroy(Blog $blog): RedirectResponse
     {
-        $this->deleteUpload($blog->cover_image);
-        $blog->delete();   // komentar ikut terhapus (cascadeOnDelete)
+        $this->deleteOne($blog);
 
         return redirect()->route('admin.blogs.index')->with('success', "Artikel \"{$blog->title}\" berhasil dihapus.");
+    }
+
+    /** Hapus semua artikel yang dicentang (atau semua hasil pencarian). */
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        return $this->bulkDelete($request, Blog::class, $this->filtered($request),
+            fn (Blog $blog) => $this->deleteOne($blog), 'artikel', 'admin.blogs.index');
+    }
+
+    private function deleteOne(Blog $blog): bool
+    {
+        $this->deleteUpload($blog->cover_image);
+
+        return (bool) $blog->delete();   // komentar ikut terhapus (cascadeOnDelete)
     }
 
     private function fields(BlogRequest $request): array

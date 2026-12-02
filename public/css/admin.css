@@ -249,3 +249,25 @@ input[type=file] { font: inherit; font-size: 14px; max-width: 100%; }
 .confirm__box h2 { font-size: 24px; letter-spacing: -.03em; }
 .confirm__box p { color: var(--fg-2); }
 .confirm .form-actions { margin-top: 8px; }
+
+/* ---------- Pilih banyak & hapus massal ---------- */
+.col-check { width: 44px; padding-right: 0 !important; }
+.col-check input { width: 18px; height: 18px; accent-color: var(--fg); cursor: pointer; vertical-align: middle; }
+.table tbody tr.is-selected { background: color-mix(in srgb, var(--orange) 12%, transparent); }
+.bulk-bar {
+    position: sticky; top: 84px; z-index: 5;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 10px 12px 10px 18px; border-radius: 999px;
+    background: var(--fg); color: var(--bg); box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+}
+.bulk-bar[hidden] { display: none; }
+.bulk-bar__count { font-weight: 600; }
+.bulk-bar__link { font: inherit; font-size: 14px; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.bulk-bar__spacer { flex: 1; }
+.bulk-bar .btn--ghost { color: var(--bg); border-color: color-mix(in srgb, var(--bg) 35%, transparent); }
+.bulk-bar.is-everything .bulk-bar__count::after { content: ' (semua halaman)'; font-weight: 400; opacity: .75; }
+@media (max-width: 960px) { .bulk-bar { top: 70px; border-radius: 20px; } }
+@media (max-width: 760px) {
+    .table td.col-check { width: auto; }
+    .table td.col-check::before { display: inline-block !important; margin-right: 10px; }
+}

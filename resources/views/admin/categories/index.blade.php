@@ -10,12 +10,15 @@
 @section('content')
     <x-admin.toolbar placeholder="Cari nama kategori..." :sorts="['name' => 'Nama A–Z', 'blogs' => 'Artikel terbanyak']" />
 
+    <x-admin.bulk-bar :action="route('admin.categories.bulk-destroy')" label="kategori" :total="$categories->total()" />
+
     <div class="table-wrap">
         <table class="table">
-            <thead><tr><th>Nama</th><th>Slug</th><th>Jumlah artikel</th><th class="t-right">Aksi</th></tr></thead>
+            <thead><tr><x-admin.check-all /><th>Nama</th><th>Slug</th><th>Jumlah artikel</th><th class="t-right">Aksi</th></tr></thead>
             <tbody>
                 @forelse ($categories as $category)
                     <tr>
+                        <x-admin.row-check :id="$category->id" :label="$category->name" />
                         <td data-label="Nama"><span class="pill"><span class="dot-sm lb--{{ $category->color }}"></span>{{ $category->name }}</span></td>
                         <td data-label="Slug" class="muted">{{ $category->slug }}</td>
                         <td data-label="Artikel">{{ $category->blogs_count }}</td>
@@ -26,7 +29,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="empty">Belum ada kategori.</td></tr>
+                    <tr><td colspan="5" class="empty">Belum ada kategori.</td></tr>
                 @endforelse
             </tbody>
         </table>
