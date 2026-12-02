@@ -7,8 +7,11 @@ services:
     user: vscode
     volumes:
       - ..:/workspace:cached
-    # Container hanya "diam"; server website dinyalakan oleh postStartCommand (serve.sh).
-    command: sleep infinity
+    # Server website menyala otomatis setiap codespace dibuka (lihat serve.sh).
+    command: bash /workspace/.devcontainer/serve.sh
+    # Port dibuka ke mesin codespace supaya bisa diteruskan GitHub ke browser.
+    ports:
+      - "8000:8000"
     depends_on:
       db:
         condition: service_healthy

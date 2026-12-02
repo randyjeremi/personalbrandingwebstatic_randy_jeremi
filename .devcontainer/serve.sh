@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
-# Dijalankan setiap kali codespace menyala (postStartCommand): nyalakan website di port 8000.
-# Log server: tail -f /tmp/laravel-serve.log
+# Perintah utama container "app": menyalakan website di port 8000 setiap codespace menyala.
+# Menunggu setup.sh selesai (vendor, .env, storage link) lebih dulu.
 cd /workspace
-
-if pgrep -f "artisan serve" > /dev/null; then
-    echo "Server Laravel sudah berjalan di port 8000."
-    exit 0
-fi
-
-setsid nohup php artisan serve --host=0.0.0.0 --port=8000 > /tmp/laravel-serve.log 2>&1 &
-echo "Server Laravel berjalan di port 8000."
+until [ -f vendor/autoload.php ] && [ -f .env ] && [ -L public/storage ]; do sleep 3; done
+exec php artisan serve --host=0.0.0.0 --port=8000

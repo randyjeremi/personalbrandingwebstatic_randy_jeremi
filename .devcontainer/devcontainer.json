@@ -10,9 +10,6 @@
   // Sekali saat codespace dibuat: install dependency, isi database, dll.
   "postCreateCommand": "bash .devcontainer/setup.sh",
 
-  // Setiap kali codespace menyala: jalankan server website di port 8000.
-  "postStartCommand": "bash .devcontainer/serve.sh",
-
   "forwardPorts": [8000],
   "portsAttributes": {
     "8000": { "label": "Website", "onAutoForward": "openBrowser" }
