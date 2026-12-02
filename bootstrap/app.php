@@ -13,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Pengunjung yang belum login diarahkan ke /login; yang sudah login tidak perlu ke /login lagi.
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+
         $middleware->web(append: [
             SetLocale::class,
         ]);

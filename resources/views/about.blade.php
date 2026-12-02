@@ -11,6 +11,8 @@
         </div>
         <x-section-title tag="h1" :title="__('about.heading')" :muted="config('site.name').'.'" size="hero" />
 
+        <x-page-banner key="about_banner" :alt="__('about.title')" />
+
         <div class="about-intro">
             <div class="about-intro__photo" data-reveal="fade">
                 <x-avatar size="xl" />

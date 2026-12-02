@@ -93,4 +93,16 @@ return [
         ],
     ],
 
+    'search_placeholder' => 'Search title, content, or category...',
+
+    'comments' => [
+        'title' => 'Comments',
+        'count' => '{0} No comments yet|{1} 1 comment|[2,*] :count comments',
+        'empty' => 'No comments yet. Be the first!',
+        'name' => 'Name',
+        'email' => 'Email (not shown)',
+        'body' => 'Comment',
+        'submit' => 'Post comment',
+        'success' => 'Thank you! Your comment has been added.',
+    ],
 ];

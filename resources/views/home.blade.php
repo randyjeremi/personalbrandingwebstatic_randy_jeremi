@@ -42,6 +42,8 @@
             <a href="#rute" class="hero__down" aria-label="{{ __('site.scroll_down') }}"><x-arrow dir="down" /></a>
         </div>
 
+        <x-page-banner key="home_banner" class="page-banner--home" :alt="config('site.name')" />
+
         <x-marquee :items="$marquee" />
     </section>
 

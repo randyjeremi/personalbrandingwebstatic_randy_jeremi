@@ -2,24 +2,34 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Storage;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Jalankan: php artisan migrate:fresh --seed
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Konten awal diambil dari teks Bahasa Indonesia di folder lang/id.
+        App::setLocale('id');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Database baru = file upload lama tidak terpakai lagi, jadi folder upload dibersihkan.
+        foreach (['portfolios', 'blogs', 'settings'] as $folder) {
+            Storage::disk('public')->deleteDirectory($folder);
+        }
+
+        $this->call([
+            UserSeeder::class,
+            TechnologySeeder::class,
+            CategorySeeder::class,
+            PortfolioSeeder::class,
+            BlogSeeder::class,
+            ExperienceSeeder::class,
+            SocialLinkSeeder::class,
+            SettingSeeder::class,
         ]);
     }
 }

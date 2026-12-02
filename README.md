@@ -1,89 +1,33 @@
 # Personal Branding Portfolio - Randy Jeremi
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/randyjeremi/personalbrandingwebstatic_randy_jeremi?quickstart=1)
-
 A multidisciplinary creative portfolio showcasing selected works in Graphic Design, UI/UX Design, Web Development, and Art Direction. Exploring the intersection of visual creativity, digital experiences, and technology through thoughtful design and creative experimentation.
 
 ---
 
-Website personal branding berbasis **Laravel** untuk tugas AFL-1 Web Development.
-Website ini memperkenalkan profil, pengalaman, keahlian, portofolio, dan tulisan blog Randy Jeremi, seorang Graphic & UI/UX Designer di Surabaya.
+Website personal branding berbasis **Laravel + MySQL**. Proyek ini adalah lanjutan **AFL-1** (website statis dengan data dummy di array) yang pada **AFL-2** diubah menjadi aplikasi **dinamis**: portofolio, blog, komentar, pengalaman kerja, kontak media sosial, foto profil, dan gambar banner kini disimpan di database dan dikelola lewat **halaman admin**.
 
-**Konsep desain:** gaya *Swiss / signage subway* (tipografi grotesk besar, lencana bulat berwarna seperti simbol jalur kereta, panah tebal, garis pemisah) digabung dengan layout dan motion ala studio desain modern: scroll halus, animasi muncul, transisi garis yang berubah menjadi panel, dan kartu bertumpuk.
-
-**Fitur tambahan:**
-- 🌐 **3 bahasa:** Indonesia, English, dan 中文 (Mandarin), mencakup seluruh teks, termasuk isi proyek dan artikel blog.
-- 🎨 **3 tema:** Terang, Gelap, dan Kontras Tinggi (untuk aksesibilitas).
+**Konsep desain:** gaya *Swiss / signage subway* (tipografi grotesk besar, lencana bulat berwarna seperti simbol jalur kereta, panah tebal) digabung layout & motion ala studio desain modern. Tersedia **3 bahasa** (Indonesia, English, 中文) dan **3 tema** (Terang, Gelap, Kontras Tinggi).
 
 ---
 
-## Halaman
+## Daftar Isi
 
-| Halaman | URL | Isi |
-|---|---|---|
-| Beranda | `/` | Nama, avatar, tagline, bidang keahlian, karya unggulan, artikel terbaru, tombol ke Portofolio/Blog/About |
-| Tentang | `/about` | Profil, pendidikan, pengalaman, skills, penghargaan, sertifikasi |
-| Portofolio | `/portfolio` | 6 proyek + filter kategori |
-| Detail proyek | `/portfolio/{slug}` | Carousel galeri, detail proyek, teknologi, proyek berikutnya |
-| Blog | `/blog` | 5 artikel dummy + filter kategori |
-| Detail artikel | `/blog/{slug}` | Isi artikel ("Baca Selengkapnya"), artikel sebelum/sesudah |
-| Kontak | `/contact` | Email, LinkedIn, GitHub, lokasi, status |
-| Ganti bahasa | `/lang/{id\|en\|zh}` | Menyimpan bahasa pilihan, lalu kembali ke halaman sebelumnya |
-| 404 | (URL tidak dikenal) | Halaman error dengan desain yang sama |
+1. [Cara Menjalankan](#cara-menjalankan)
+2. [Halaman Publik & Halaman Admin](#halaman-publik--halaman-admin)
+3. [Desain Database & Relationship](#desain-database--relationship)
+4. [Penerapan Fitur Laravel (AFL-2)](#penerapan-fitur-laravel-afl-2)
+5. [Factory & Seeder](#factory--seeder)
+6. [Upload Gambar](#upload-gambar)
+7. [Validasi & Penanganan Error](#validasi--penanganan-error)
+8. [Struktur Folder](#struktur-folder)
+9. [Testing](#testing)
+10. [Penggunaan AI](#penggunaan-ai)
 
-## Penerapan Fitur Laravel
-
-| Fitur | Lokasi | Penjelasan |
-|---|---|---|
-| **Routing** | `routes/web.php` | Semua halaman memakai *named route* (`home`, `about`, `portfolio.index`, `portfolio.show`, `blog.index`, `blog.show`, `contact`, `locale.switch`). Detail blog/portofolio memakai parameter `{slug}`; route bahasa dibatasi dengan `whereIn()`. |
-| **Controller** | `app/Http/Controllers/` | `HomeController`, `AboutController`, `PortfolioController`, `BlogController`, `ContactController`, `LocaleController`. Data dummy disimpan sebagai array di controller, lalu dikirim ke view dengan `compact()`. Slug yang tidak ada → `abort(404)`. |
-| **Middleware** | `app/Http/Middleware/SetLocale.php` | Membaca bahasa dari session di setiap request, lalu memasang `App::setLocale()` dan `Carbon::setLocale()`. Didaftarkan di `bootstrap/app.php`. |
-| **Localization** | `lang/{id,en,zh}/` | Semua teks memakai `__('file.kunci')`. Controller menyimpan data yang sama di semua bahasa (slug, warna, tahun), sedangkan teksnya diambil dari file `lang`. |
-| **View** | `resources/views/` | Setiap halaman punya file view sendiri (`home`, `about`, `portfolio/index`, `portfolio/show`, `blog/index`, `blog/show`, `contact`, `errors/404`). |
-| **Blade** | Semua view | `{{ }}`, `@foreach`, `@forelse`, `@if`, `@isset`, `@switch`, `@class`, `@php`, `$loop->first`, `@section/@yield`. |
-| **Layout** | `resources/views/layouts/app.blade.php` | Struktur halaman bersama (head, navbar, rail samping, footer, script). Halaman memakai `@extends('layouts.app')`. |
-| **Components** | `resources/views/components/` | Komponen Blade yang dipakai ulang (lihat tabel di bawah). |
-
-### Blade Components
-
-| Komponen | Dipakai di |
-|---|---|
-| `<x-navbar>` | Layout: header, menu layar penuh |
-| `<x-footer>` | Layout: CTA, daftar isi, kontak |
-| `<x-side-rail>` | Layout: navigasi lencana + progress rute + jam |
-| `<x-portfolio-card>` | Beranda, Portofolio |
-| `<x-blog-card>` | Beranda, Blog, Detail artikel |
-| `<x-carousel>` | Detail proyek (galeri gambar yang bisa digeser) |
-| `<x-button>` | Hampir semua halaman |
-| `<x-section-title>` | Judul dua tingkat di semua halaman |
-| `<x-line-badge>` | Lencana bulat ala simbol jalur subway |
-| `<x-poster>` | Ilustrasi SVG untuk proyek/artikel (atau foto jika `image` diisi) |
-| `<x-timeline-item>` | Garis waktu pengalaman & pendidikan |
-| `<x-preferences>` | Header & menu: pilihan bahasa dan tema |
-| `<x-stat>`, `<x-avatar>`, `<x-marquee>`, `<x-arrow>`, `<x-theme-icon>` | Elemen kecil yang dipakai berulang |
-
-Data identitas yang dipakai banyak komponen (nama, email, media sosial, menu) ada di **`config/site.php`** dan dipanggil dengan `config('site.xxx')`.
-
-## Struktur Penting
-
-```
-app/Http/Controllers/     ← logika & data dummy
-app/Http/Middleware/      ← SetLocale (bahasa aktif)
-config/site.php           ← identitas, kontak, menu, daftar bahasa & tema
-lang/id, lang/en, lang/zh ← semua teks dalam 3 bahasa
-routes/web.php            ← routing
-resources/views/
-├── layouts/app.blade.php ← layout utama
-├── components/           ← Blade components
-├── portfolio/, blog/     ← halaman daftar & detail
-└── home, about, contact, errors/404
-public/css/style.css      ← seluruh styling + responsif
-public/js/main.js         ← motion & interaksi
-```
+---
 
 ## Cara Menjalankan
 
-Kebutuhan: **PHP 8.3+** (dengan extension `openssl`, `mbstring`, `fileinfo`, `pdo_sqlite`, `curl`, `zip`) dan **Composer**. Node.js **tidak wajib** karena CSS & JS ditulis langsung di folder `public/`.
+**Kebutuhan:** PHP 8.3+ (extension `pdo_mysql`, `mbstring`, `fileinfo`, `gd`, `openssl`), Composer, dan **MySQL 8** (atau MariaDB). Node.js tidak wajib karena CSS & JS ditulis langsung di `public/`.
 
 ```bash
 git clone <url-repository>
@@ -91,103 +35,224 @@ cd personalbrandingwebstatic_randy_jeremi
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan serve
 ```
 
-Buka `http://localhost:8000`.
+1. Buat database MySQL kosong:
+   ```sql
+   CREATE DATABASE personal_branding CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+2. Sesuaikan koneksi di `.env`:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=personal_branding
+   DB_USERNAME=root
+   DB_PASSWORD=
 
-> Website tidak memakai database (data dummy ada di controller). Session disimpan sebagai file (`SESSION_DRIVER=file`), jadi tidak perlu menjalankan migrasi.
+   FILESYSTEM_DISK=public
 
-Menjalankan test (mengecek semua halaman di ketiga bahasa dan halaman 404):
+   # Akun admin yang dibuat oleh seeder
+   ADMIN_EMAIL=admin@randyjeremi.test
+   ADMIN_PASSWORD=password
+   ```
+3. Jalankan migration + seeder, lalu hubungkan folder upload ke `public/`:
+   ```bash
+   php artisan migrate:fresh --seed
+   php artisan storage:link
+   php artisan serve
+   ```
+4. Buka **http://localhost:8000** (website publik) dan **http://localhost:8000/login** (admin) dengan email & password dari `ADMIN_EMAIL` / `ADMIN_PASSWORD` di `.env`.
+
+> **Upload sampai 5MB:** pastikan `php.ini` memiliki `upload_max_filesize = 6M` dan `post_max_size = 64M` (bawaan PHP hanya 2M).
+
+> **Catatan hosting:** konfigurasi Render/Codespaces dari AFL-1 (`Dockerfile`, `render.yaml`, `.devcontainer/`) belum menyertakan server MySQL. Untuk deploy, tambahkan database MySQL eksternal lalu isi variabel `DB_*` di environment hosting.
+
+---
+
+## Halaman Publik & Halaman Admin
+
+### Halaman publik (pengunjung)
+
+| Halaman | URL | Isi |
+|---|---|---|
+| Beranda | `/` | Profil, banner, 3 karya unggulan (`is_featured`), keahlian, 3 artikel terbaru |
+| Tentang | `/about` | Profil, **pengalaman kerja dari database**, pendidikan, skills, penghargaan |
+| Portofolio | `/portfolio` | Daftar karya + **search, filter kategori, sort, pagination** |
+| Detail karya | `/portfolio/{slug}` | Carousel galeri, teknologi (klik untuk mencari), karya berikutnya |
+| Blog | `/blog` | Daftar artikel + **search, filter kategori, sort, pagination**, jumlah komentar |
+| Detail artikel | `/blog/{slug}` | Isi artikel, **komentar pembaca + form komentar**, artikel sebelum/sesudah, "baca juga" |
+| Kontak | `/contact` | Email & **media sosial dari database** |
+
+### Halaman pengelolaan (admin, wajib login)
+
+| Menu | URL | Fitur |
+|---|---|---|
+| Dashboard | `/admin` | Ringkasan jumlah data, portofolio & komentar terbaru |
+| Portofolio | `/admin/portfolios` | CRUD, upload cover + galeri, pilih/buat teknologi, search, filter, sort, pagination |
+| Teknologi | `/admin/technologies` | CRUD teknologi/tools (relasi many-to-many dengan portofolio) |
+| Blog | `/admin/blogs` | CRUD artikel, upload sampul, slug otomatis, artikel terjadwal, search, filter, sort, pagination |
+| Kategori | `/admin/categories` | CRUD kategori blog (tidak bisa dihapus jika masih dipakai artikel) |
+| Komentar | `/admin/comments` | Moderasi (cari & hapus) komentar pembaca |
+| Pengalaman | `/admin/experiences` | CRUD pengalaman kerja di halaman Tentang (urutan, warna, tag) |
+| Media Sosial | `/admin/social-links` | CRUD kontak media sosial (Kontak, menu, footer) |
+| Pengaturan & Banner | `/admin/settings` | Ganti email kontak, **foto profil**, dan **gambar banner** Beranda/Tentang/Portofolio/Blog/Kontak |
+
+Setiap halaman daftar admin memiliki: daftar data (tabel), tombol tambah, form tambah & edit, tombol edit & hapus (dengan konfirmasi), pencarian, pilihan pengurutan, pagination, dan pesan berhasil/gagal.
+
+---
+
+## Desain Database & Relationship
+
+```
+technologies ──< portfolio_technologies >── portfolios ──< portfolio_images
+                     (pivot, many-to-many)
+
+categories ──< blogs ──< blog_comments
+
+experiences      social_links      settings (key-value)      users (admin)
+```
+
+| Tabel | Kolom penting | Keterangan |
+|---|---|---|
+| `technologies` | `name` (unique), `slug` (unique) | Tools/teknologi |
+| `portfolios` | `title`, `slug` (unique), `client`, `role`, `category`, `summary`, `description`, `image` (nullable, path file), `color`, `variant`, `is_featured`, `published_at` (date) | Karya |
+| `portfolio_technologies` | `portfolio_id` FK, `technology_id` FK, unique pasangan | Pivot many-to-many, `cascadeOnDelete` |
+| `portfolio_images` | `portfolio_id` FK, `path`, `sort_order` | Galeri (one-to-many), `cascadeOnDelete` |
+| `categories` | `name` (unique), `slug` (unique), `color` | Kategori blog |
+| `blogs` | `category_id` FK, `title`, `slug` (unique), `excerpt`, `content` (longText, Markdown), `cover_image` (nullable), `read_time`, `published_at` (datetime) | Artikel; FK kategori `restrictOnDelete` |
+| `blog_comments` | `blog_id` FK, `name`, `email` (nullable), `body` | Komentar (one-to-many), `cascadeOnDelete` |
+| `experiences` | `title`, `organization`, `type`, `period`, `description`, `tags` (JSON), `color`, `sort_order` | Pengalaman kerja |
+| `social_links` | `name`, `handle`, `url`, `letter`, `color`, `sort_order` | Kontak media sosial |
+| `settings` | `key` (unique), `value` | Email, foto profil, banner |
+
+**Relationship di Model** (`app/Models/`):
+
+| Relasi | Kode |
+|---|---|
+| Portfolio ↔ Technology (many-to-many) | `Portfolio::technologies()` / `Technology::portfolios()` → `belongsToMany(..., 'portfolio_technologies')` |
+| Portfolio → PortfolioImage (one-to-many) | `Portfolio::images()` → `hasMany` |
+| Category → Blog (one-to-many) | `Category::blogs()` → `hasMany`, `Blog::category()` → `belongsTo` |
+| Blog → BlogComment (one-to-many) | `Blog::comments()` → `hasMany`, `BlogComment::blog()` → `belongsTo` |
+
+---
+
+## Penerapan Fitur Laravel (AFL-2)
+
+| Fitur | Lokasi | Penjelasan |
+|---|---|---|
+| **Migration** | `database/migrations/2026_12_01_*` | 10 file migration: tipe data, `nullable`, `unique`, index, dan foreign key (`constrained()->cascadeOnDelete()` / `restrictOnDelete()`). |
+| **Model** | `app/Models/` | `Portfolio`, `Technology`, `PortfolioImage`, `Blog`, `Category`, `BlogComment`, `Experience`, `SocialLink`, `Setting`. Berisi `$fillable`, `casts()`, relationship, query scope, dan accessor (mis. `image_path`, `gallery`, `content_html`). |
+| **Relationship** | Model di atas | many-to-many, one-to-many, belongs-to; dipakai dengan eager loading `with()` / `withCount()` untuk menghindari N+1 query. |
+| **Factory** | `database/factories/` | `PortfolioFactory`, `BlogFactory`, `BlogCommentFactory`, `CategoryFactory`, `TechnologyFactory` memakai Faker. |
+| **Seeder** | `database/seeders/` | Dipanggil berurutan dari `DatabaseSeeder`. |
+| **CRUD** | `app/Http/Controllers/Admin/` | Resource controller (`Route::resource`) untuk portofolio, blog, kategori, teknologi, pengalaman, media sosial. |
+| **Route Model Binding** | `routes/web.php` | `/portfolio/{portfolio:slug}` dan `/blog/{blog:slug}` → data dicari berdasarkan slug, otomatis 404 jika tidak ada. |
+| **Search** | `scopeSearch()` di `Portfolio` & `Blog` | Portofolio: judul, ringkasan, deskripsi, klien, **nama teknologi** (`orWhereHas`). Blog: judul, ringkasan, isi, **nama kategori**. |
+| **Sort** | `app/Models/Concerns/HasSortOptions.php` | Trait `scopeSorted()`: `newest`, `oldest` (tanggal publikasi) dan `title_asc`, `title_desc`. |
+| **Pagination** | Controller + `resources/views/vendor/pagination/site.blade.php` | `paginate(9)` (publik) / `paginate(10)` (admin) + `withQueryString()` agar `q`, `sort`, `category` tetap terbawa saat pindah halaman. |
+| **Upload** | `Admin/Concerns/ManagesUploads.php` | Simpan file ke disk `public`, hapus file lama saat diganti/dihapus. |
+| **Validation** | `app/Http/Requests/PortfolioRequest.php`, `BlogRequest.php`, + `$request->validate()` di controller lain | Pesan Bahasa Indonesia di `lang/id/validation.php`. |
+| **Auth** | `Admin/AuthController.php`, middleware `auth` & `guest` | Login sederhana; semua route `/admin/*` dilindungi. |
+| **Blade & Components** | `resources/views/` | Publik: `<x-portfolio-card>`, `<x-blog-card>`, `<x-list-controls>`, `<x-page-banner>`, `<x-avatar>`, dll. Admin: `<x-admin.toolbar>`, `<x-admin.field>`, `<x-admin.image-input>`, `<x-admin.delete-button>`, `<x-admin.color-select>`, `<x-admin.flash>`. |
+| **View Composer** | `app/Providers/AppServiceProvider.php` | Mengirim daftar media sosial ke `<x-navbar>` dan `<x-footer>` di semua halaman. |
+
+**Alur data contoh (daftar portofolio):**
+`GET /portfolio?q=figma&sort=title_asc` → `PortfolioController@index` → `Portfolio::with('technologies')->search('figma')->sorted('title_asc')->paginate(9)` → view `portfolio/index` → `<x-portfolio-card>` untuk setiap item → `{{ $projects->links() }}`.
+
+---
+
+## Factory & Seeder
+
+`php artisan migrate:fresh --seed` menjalankan `DatabaseSeeder`, yang memanggil:
+
+| Seeder | Isi | Jumlah |
+|---|---|---|
+| `UserSeeder` | Akun admin (dari `.env`) | 1 |
+| `TechnologySeeder` | 18 teknologi nyata + 4 dari factory | 22 |
+| `CategorySeeder` | Desain, Pengalaman, AI, Belajar, Tutorial | 5 |
+| `PortfolioSeeder` | 6 karya asli (teks dari `lang/id/portfolio.php`, gambar disalin ke storage) + 12 dari factory, **setiap karya punya 1–4 teknologi** | 18 |
+| `BlogSeeder` | 5 artikel asli (dikonversi ke Markdown) + 20 dari factory, **setiap artikel mendapat 0–8 komentar acak** | 25 artikel, ±100 komentar |
+| `ExperienceSeeder` | 4 pengalaman kerja | 4 |
+| `SocialLinkSeeder` | LinkedIn, Behance, Instagram, Pinterest, GitHub | 5 |
+| `SettingSeeder` | Email & foto profil | — |
+
+Factory membuat judul yang bermakna (mis. "Kopi Studio Rebranding", "5 Tips Tipografi untuk Pemula") dengan kategori, teknologi, dan tanggal acak, sehingga Search, Sort, Pagination, dan Relationship dapat diuji.
+
+---
+
+## Upload Gambar
+
+- **Validasi:** `image`, `mimes:jpg,jpeg,png,webp,avif,gif`, `max:5120` (5MB).
+- **Lokasi:** `storage/app/public/{portfolios|blogs|settings}/` → diakses lewat `/storage/...` (`php artisan storage:link`).
+- **Database** hanya menyimpan path, mis. `portfolios/abc123.webp`.
+- **Edit tanpa memilih file baru** → gambar lama tetap dipakai. Ada checkbox "Hapus gambar ini" untuk menghapusnya.
+- **Ganti gambar** → file lama dihapus dari storage (`ManagesUploads::replaceUpload()`).
+- **Hapus data** → cover, seluruh galeri, dan foldernya ikut dihapus.
+- Admin menampilkan **pratinjau** sebelum diunggah. Jika data tidak punya gambar, website menampilkan poster ilustrasi SVG.
+
+## Validasi & Penanganan Error
+
+- Semua form divalidasi di server; pesan tampil di bawah input (`<x-admin.field>`) + ringkasan di atas form.
+- Input otomatis terisi kembali (`old()`) jika validasi gagal.
+- Data tidak ditemukan → halaman **404** dengan desain website.
+- Hapus data → **konfirmasi** (`data-confirm`) sebelum dikirim.
+- Pesan berhasil/gagal memakai session flash (`<x-admin.flash>`).
+- Kategori yang masih dipakai artikel tidak bisa dihapus (pesan error yang jelas).
+- Isi artikel (Markdown) dikonversi dengan `Str::markdown()` dan **HTML mentah dibuang** (`html_input: strip`) untuk mencegah XSS.
+- Form komentar dan login diberi batas percobaan (`throttle`).
+
+---
+
+## Struktur Folder
+
+```
+app/
+├── Http/Controllers/          ← controller halaman publik
+│   └── Admin/                 ← controller CRUD admin + Concerns/ManagesUploads
+├── Http/Requests/             ← PortfolioRequest, BlogRequest (validasi)
+├── Models/                    ← model + Concerns/HasSortOptions
+└── helpers.php                ← site_email(), site_image()
+database/
+├── migrations/                ← struktur tabel
+├── factories/                 ← data dummy (Faker)
+└── seeders/                   ← data awal
+resources/views/
+├── layouts/app.blade.php      ← layout publik
+├── layouts/admin.blade.php    ← layout admin
+├── components/                ← komponen publik
+├── components/admin/          ← komponen admin
+├── admin/                     ← halaman admin
+├── portfolio/, blog/          ← halaman daftar & detail publik
+└── vendor/pagination/         ← tampilan pagination
+public/css/style.css           ← styling publik
+public/css/admin.css           ← styling admin
+lang/{id,en,zh}/               ← teks antarmuka 3 bahasa
+```
+
+> Konten dari database (judul, deskripsi, artikel) disimpan dalam satu bahasa sesuai yang diketik di admin. Teks antarmuka (menu, tombol, label) tetap tersedia dalam 3 bahasa.
+
+---
+
+## Testing
 
 ```bash
 php artisan test
 ```
 
-## Menjalankan di GitHub Codespaces (tanpa install apa pun)
+Test memakai SQLite in-memory + `Storage::fake()` sehingga tidak menyentuh database MySQL atau file upload asli. Yang diuji: semua halaman di 3 bahasa, 404, jumlah minimum data seeder, proteksi login admin, CRUD portofolio + upload (gambar lama tetap saat edit, file terhapus saat data dihapus), penolakan file non-gambar & > 5MB, slug otomatis, search/sort/pagination, kategori yang dipakai tidak bisa dihapus, dan komentar pembaca.
 
-1. Klik tombol **Open in GitHub Codespaces** di atas, atau buka repo lalu pilih **Code → Codespaces → Create codespace on main**.
-2. Tunggu sekitar 1–3 menit. Codespace otomatis menjalankan `composer install`, membuat `.env` dan `APP_KEY`, lalu menyalakan server Laravel di port **8000**.
-3. Website terbuka di tab baru. Kalau tidak terbuka otomatis, buka tab **Ports**, lalu klik ikon 🌐 di baris port **8000 (Website)**.
-4. Agar link bisa dibuka orang lain (misalnya dosen): di tab **Ports**, klik kanan port 8000, pilih **Port Visibility → Public**, lalu salin URL-nya.
-
-Konfigurasinya ada di folder `.devcontainer/`:
-- `devcontainer.json`: image PHP 8.4 dan port 8000.
-- `setup.sh`: persiapan sekali jalan.
-- `start.sh`: menyalakan server setiap kali Codespace aktif.
-
-Codespace berhenti otomatis setelah sekitar 30 menit tidak dipakai. Buka lagi dari **Code → Codespaces**, dan server akan menyala kembali dengan sendirinya. Akun GitHub gratis mendapat kuota sekitar 60 jam per bulan.
-
-## Deploy (Render)
-
-Website di-hosting di [Render](https://render.com) dan otomatis ter-deploy ulang setiap kali ada push ke branch `main` di GitHub.
-
-| File | Fungsi |
-|---|---|
-| `Dockerfile` | Membangun image: install dependency dengan Composer, lalu menjalankan Laravel di PHP 8.4 |
-| `docker/start.sh` | Saat server menyala: cache config/route/view, lalu `php artisan serve` di port dari Render |
-| `render.yaml` | Konfigurasi layanan Render (paket gratis, region Singapura, health check `/up`, environment variable) |
-| `.dockerignore` | File yang tidak ikut ke image (`.env`, `vendor`, `assets`, dll.) |
-
-Langkah pertama kali:
-1. Login ke Render dengan akun GitHub, lalu pilih **New → Blueprint** dan pilih repo ini. Render akan membaca `render.yaml`.
-2. Isi environment variable **`APP_KEY`** dengan hasil perintah `php artisan key:generate --show`.
-3. Klik **Deploy**. Setelah selesai, website tersedia di alamat `https://<nama-layanan>.onrender.com`.
-
-Catatan: di paket gratis, server "tidur" setelah 15 menit tanpa pengunjung, sehingga kunjungan pertama setelahnya butuh sekitar 30–60 detik untuk menyala lagi. Laravel dipercayakan ke proxy HTTPS Render lewat `trustProxies()` di `bootstrap/app.php`.
-
-## Multi Bahasa
-
-1. Pengunjung menekan tombol **ID / EN / 中文** di header (atau di menu pada layar kecil).
-2. Tombol mengarah ke route `/lang/{kode}`. `LocaleController` menyimpan kode bahasa ke **session**, lalu kembali ke halaman sebelumnya.
-3. Middleware `SetLocale` membaca session di setiap request dan memasang bahasa aktif.
-4. View menampilkan teks dengan `__('site.nav.home')`, `__('portfolio.projects.slug.title')`, dan seterusnya. Laravel otomatis mengambil teks dari `lang/{bahasa-aktif}/`.
-5. Format tanggal ikut bahasa melalui `Carbon::translatedFormat()` (misalnya "02 Mei 2026", "May 2, 2026", "2026年5月2日").
-
-Menambah bahasa baru cukup dengan membuat folder `lang/{kode}/` berisi file yang sama, lalu menambahkan kodenya di `config/site.php` → `locales`.
-
-## Tema (Terang / Gelap / Kontras)
-
-- Semua warna di `public/css/style.css` memakai **CSS custom properties** (token) seperti `--bg`, `--fg`, `--block`, dan `--muted`. Nilainya didefinisikan ulang untuk `[data-theme="dark"]` dan `[data-theme="contrast"]`.
-- Script kecil di `<head>` memasang tema **sebelum halaman tampil**, supaya tidak berkedip. Urutan pemilihannya: pilihan tersimpan → pengaturan kontras tinggi sistem → mode gelap sistem → terang.
-- Tombol tema (`main.js`) mengganti atribut `data-theme` di `<html>` dan menyimpan pilihan ke `localStorage`.
-- **Tema kontras** memakai hitam-putih murni dengan aksen kuning, garis tepi tegas, garis bawah pada link, dan outline fokus yang lebih tebal.
-
-## Mengganti Konten
-
-- **Foto profil:** simpan foto di `public/images/profile.jpg`. Jika belum ada, avatar inisial "RJ" yang tampil.
-- **Gambar proyek:** taruh file di `public/images/portfolio/{slug}/` dengan nama berurutan (`01`, `02`, ...). File `01` menjadi cover, semua file tampil di carousel. Daftar gambar dibaca otomatis oleh `PortfolioController::gallery()`.
-- **Gambar artikel:** isi kolom `'image'` di `BlogController`. Jika `null`, ilustrasi poster SVG yang tampil.
-- **Email & media sosial:** ubah di `config/site.php`.
-- **Teks (semua bahasa):** ubah di `lang/id/`, `lang/en/`, dan `lang/zh/`. Contohnya, deskripsi proyek ada di `lang/{bahasa}/portfolio.php` dan artikel di `lang/{bahasa}/blog.php`.
-
-## Motion & Interaksi (`public/js/main.js`)
-
-- Scroll halus dengan [Lenis](https://github.com/darkroomengineering/lenis) (dari CDN). Website tetap berjalan normal jika gagal dimuat.
-- Tirai transisi antar halaman.
-- Animasi teks per baris dan kartu yang muncul bergantian (IntersectionObserver).
-- Transisi garis jalur → kotak → panel layar penuh yang mengikuti posisi scroll (Beranda).
-- Kartu keahlian bertumpuk (CSS `position: sticky`) yang mengecil saat tertimpa.
-- Progress scroll berbentuk rute kereta dengan titik "stasiun" per section.
-- Angka statistik yang menghitung naik, parallax ringan, kursor custom, filter kategori, tombol salin email.
-- Header otomatis berganti warna di section gelap/terang (`mix-blend-mode: difference`).
-- Menghormati pengaturan **prefers-reduced-motion**: animasi dimatikan untuk pengguna yang memintanya.
-
-## Responsif
-
-Tata letak menyesuaikan desktop, tablet, dan smartphone: grid menjadi satu kolom, rail samping disembunyikan, tombol menu pindah ke kanan atas, dan efek berat (transisi garis → panel) diganti versi statis di layar kecil.
+---
 
 ## Penggunaan AI
 
 Proyek ini dikerjakan dengan bantuan **Claude (Anthropic)** sebagai asisten:
 
-- Menganalisis referensi desain (website brandappart.com dan referensi gaya Swiss/subway) menjadi konsep visual.
-- Menyusun data profil dari LinkedIn pribadi saya ke dalam struktur array.
-- Membantu menulis kode controller, view, komponen Blade, CSS, dan JavaScript, serta draf artikel blog dummy.
-- Membantu membuat fitur multi bahasa dan tema, termasuk terjemahan teks ke Bahasa Inggris dan Mandarin.
+- **AFL-1:** menganalisis referensi desain, menyusun data profil dari LinkedIn, membantu menulis controller, view, komponen Blade, CSS, JavaScript, serta fitur multi bahasa & tema.
+- **AFL-2:** membantu merancang skema database & relationship, menulis migration, model, factory, seeder, controller CRUD admin, form request, komponen Blade admin, fitur upload, search/sort/pagination, komentar, serta feature test; juga membantu instalasi MySQL di laptop.
 
-Seluruh kode sudah saya pelajari dan dapat saya jelaskan, termasuk alur routing → controller → view, cara data dikirim ke Blade, cara kerja layout & components, serta logika animasinya.
+Seluruh kode sudah saya pelajari dan dapat saya jelaskan, termasuk alur route → controller → model → view, cara kerja relationship & eager loading, query scope untuk search/sort, pagination dengan query string, serta pengelolaan file upload.
 
 ## Sumber Data
 
-Profil, pendidikan, pengalaman, skills, penghargaan, dan sertifikasi diambil dari profil LinkedIn Randy Jeremi. Proyek portofolio adalah karya asli Randy Jeremi, sedangkan isi artikel blog adalah data dummy untuk keperluan tugas.
+Profil, pengalaman, dan sertifikasi diambil dari profil LinkedIn Randy Jeremi. Enam proyek portofolio adalah karya asli; artikel tambahan, komentar, dan sebagian proyek adalah data dummy dari Factory untuk keperluan pengujian.

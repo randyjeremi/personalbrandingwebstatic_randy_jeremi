@@ -41,10 +41,10 @@
 
         <div class="menu__foot">
             <x-preferences class="menu__prefs" />
-            <a href="mailto:{{ config('site.email') }}" tabindex="-1">{{ config('site.email') }}</a>
+            <a href="mailto:{{ site_email() }}" tabindex="-1">{{ site_email() }}</a>
             <div class="menu__socials">
-                @foreach (config('site.socials') as $social)
-                    <a href="{{ $social['url'] }}" target="_blank" rel="noopener" tabindex="-1">{{ $social['name'] }}</a>
+                @foreach ($siteSocials as $social)
+                    <a href="{{ $social->url }}" target="_blank" rel="noopener" tabindex="-1">{{ $social->name }}</a>
                 @endforeach
             </div>
         </div>

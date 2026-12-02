@@ -89,4 +89,20 @@ return [
         'portfolio' => '查看作品集',
     ],
 
+    // 列表页的搜索、筛选与排序。
+    'list' => [
+        'search_label' => '搜索关键词',
+        'search_button' => '搜索',
+        'all_categories' => '全部分类',
+        'sort_label' => '排序',
+        'reset' => '重置',
+        'results' => '“:q” 共 :count 条结果',
+        'empty' => '没有匹配的内容，请换个关键词或分类。',
+        'sorts' => [
+            'newest' => '最新',
+            'oldest' => '最早',
+            'title_asc' => '标题 A–Z',
+            'title_desc' => '标题 Z–A',
+        ],
+    ],
 ];

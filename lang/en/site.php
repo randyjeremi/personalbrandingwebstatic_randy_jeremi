@@ -89,4 +89,20 @@ return [
         'portfolio' => 'View Portfolio',
     ],
 
+    // Search, filter and sorting on list pages.
+    'list' => [
+        'search_label' => 'Search keyword',
+        'search_button' => 'Search',
+        'all_categories' => 'All categories',
+        'sort_label' => 'Sort by',
+        'reset' => 'Reset',
+        'results' => ':count results for “:q”',
+        'empty' => 'Nothing matches. Try another keyword or category.',
+        'sorts' => [
+            'newest' => 'Newest',
+            'oldest' => 'Oldest',
+            'title_asc' => 'Title A–Z',
+            'title_desc' => 'Title Z–A',
+        ],
+    ],
 ];

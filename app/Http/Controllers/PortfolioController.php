@@ -2,140 +2,57 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\File;
+use App\Models\Portfolio;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PortfolioController extends Controller
 {
     /**
-     * Daftar semua karya.
+     * Daftar karya dari database + pencarian, filter kategori, pengurutan, dan pagination.
+     * Contoh URL: /portfolio?q=figma&category=uiux&sort=title_asc&page=2
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $projects = collect(self::projects());
+        $projects = Portfolio::query()
+            ->with('technologies')
+            ->search($request->query('q'))
+            ->inCategory($request->query('category'))
+            ->sorted($request->query('sort'))
+            ->paginate(9)
+            ->withQueryString();   // pertahankan ?q, ?sort, ?category saat pindah halaman
 
-        // Kategori unik untuk tombol filter: [kode => label terjemahan].
-        $categories = $projects->pluck('category_label', 'category')->unique();
+        // Kategori yang benar-benar dipakai, untuk pilihan filter: [kode => label].
+        $categories = Portfolio::query()->distinct()->orderBy('category')->pluck('category')
+            ->mapWithKeys(fn (string $c) => [$c => Portfolio::categoryLabel($c)]);
 
-        return view('portfolio.index', compact('projects', 'categories'));
+        return view('portfolio.index', [
+            'projects' => $projects,
+            'categories' => $categories,
+            'sorts' => Portfolio::SORTS,
+        ]);
     }
 
     /**
-     * Detail satu karya berdasarkan slug di URL.
+     * Detail karya. {portfolio:slug} di route → Laravel otomatis mencari berdasarkan slug
+     * dan menampilkan 404 jika tidak ditemukan.
      */
-    public function show(string $slug): View
+    public function show(Portfolio $portfolio): View
     {
-        $projects = collect(self::projects());
-        $index = $projects->search(fn ($project) => $project['slug'] === $slug);
+        $portfolio->load('technologies', 'images');
 
-        if ($index === false) {
-            abort(404);
-        }
+        // Karya berikutnya (lebih lama); kembali ke yang terbaru jika sudah paling akhir.
+        $next = Portfolio::query()
+            ->whereKeyNot($portfolio->id)
+            ->where(fn ($q) => $q->where('published_at', '<', $portfolio->published_at)
+                ->orWhere(fn ($q) => $q->where('published_at', $portfolio->published_at)->where('id', '<', $portfolio->id)))
+            ->sorted('newest')
+            ->first()
+            ?? Portfolio::query()->whereKeyNot($portfolio->id)->sorted('newest')->first();
 
-        $project = $projects[$index];
-        // Karya berikutnya (kembali ke awal jika sudah yang terakhir).
-        $next = $projects[($index + 1) % $projects->count()];
+        // Nomor urut karya (berdasarkan urutan terbaru).
+        $number = Portfolio::query()->where('published_at', '>', $portfolio->published_at)->count() + 1;
 
-        return view('portfolio.show', compact('project', 'next', 'index'));
-    }
-
-    /**
-     * Data portofolio.
-     *
-     * Controller menyimpan data yang sama di semua bahasa (slug, tahun, warna, tools).
-     * Teks (judul, klien, peran, ringkasan, deskripsi) ada di lang/{bahasa}/portfolio.php.
-     *
-     * Gambar tiap proyek disimpan di public/images/portfolio/{slug}/ dan diberi nama berurutan
-     * (01, 02, 03, ...). File pertama (01) dipakai sebagai cover, semuanya tampil di carousel.
-     */
-    public static function projects(): array
-    {
-        $projects = [
-            [
-                'slug' => 'ah-bang-kopitiam-logo',
-                'category' => 'branding',
-                'year' => '2025',
-                'color' => 'red',
-                'variant' => 'rings',
-                'featured' => true,
-                'tech' => ['Adobe Illustrator', 'Logo Design', 'Brand Identity', 'Illustration'],
-            ],
-            [
-                'slug' => 'linkara-branding',
-                'category' => 'branding',
-                'year' => '2024',
-                'color' => 'blue',
-                'variant' => 'dots',
-                'featured' => true,
-                'tech' => ['Adobe Illustrator', 'Figma', 'Brand Identity', 'Logo Design'],
-            ],
-            [
-                'slug' => 'astra-daihatsu-blitar-landing-page',
-                'category' => 'uiux',
-                'year' => '2024',
-                'color' => 'orange',
-                'variant' => 'bars',
-                'featured' => false,
-                'tech' => ['Figma', 'UI Design', 'UX Design', 'Landing Page'],
-            ],
-            [
-                'slug' => 'amara-professional-social-media',
-                'category' => 'graphic',
-                'year' => '2026',
-                'color' => 'pink',
-                'variant' => 'lines',
-                'featured' => true,
-                'tech' => ['Adobe Illustrator', 'Adobe Photoshop', 'Social Media Design', 'Product Visual'],
-            ],
-            [
-                'slug' => 'gms-bizcon-branding',
-                'category' => 'branding',
-                'year' => '2024',
-                'color' => 'yellow',
-                'variant' => 'arrow',
-                'featured' => false,
-                'tech' => ['Figma', 'Adobe Illustrator', 'Brand Identity', 'Logo Design'],
-            ],
-            [
-                'slug' => 'happyfresh-ui-ux-refresh',
-                'category' => 'uiux',
-                'year' => '2024',
-                'color' => 'green',
-                'variant' => 'dots',
-                'featured' => false,
-                'tech' => ['Figma', 'UI Design', 'UX Design', 'Mobile App'],
-            ],
-        ];
-
-        return array_map(function (array $project) {
-            // Teks sesuai bahasa aktif: title, client, role, summary, description.
-            $project = array_merge($project, __("portfolio.projects.{$project['slug']}"));
-            $project['category_label'] = __("portfolio.categories.{$project['category']}");
-
-            // Daftar gambar (gallery) dan cover (image).
-            $project['gallery'] = self::gallery($project['slug']);
-            $project['image'] = $project['gallery'][0] ?? null;
-
-            return $project;
-        }, $projects);
-    }
-
-    /**
-     * Ambil semua file gambar di public/images/portfolio/{slug}, diurutkan berdasarkan nama.
-     */
-    private static function gallery(string $slug): array
-    {
-        $folder = public_path("images/portfolio/{$slug}");
-
-        if (! File::isDirectory($folder)) {
-            return [];
-        }
-
-        return collect(File::files($folder))
-            ->filter(fn ($file) => in_array(strtolower($file->getExtension()), ['avif', 'webp', 'jpg', 'jpeg', 'png']))
-            ->map(fn ($file) => "images/portfolio/{$slug}/".$file->getFilename())
-            ->sort()
-            ->values()
-            ->all();
+        return view('portfolio.show', ['project' => $portfolio, 'next' => $next, 'number' => $number]);
     }
 }

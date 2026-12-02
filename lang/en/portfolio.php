@@ -20,6 +20,8 @@ return [
         'branding' => 'Branding',
         'uiux' => 'UI/UX',
         'graphic' => 'Graphic Design',
+        'web' => 'Website',
+        'motion' => 'Motion',
     ],
 
     'projects' => [
@@ -91,4 +93,5 @@ return [
         ],
     ],
 
+    'search_placeholder' => 'Search title, description, or technology (e.g. Figma)...',
 ];

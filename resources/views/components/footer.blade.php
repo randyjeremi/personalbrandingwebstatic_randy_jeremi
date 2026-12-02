@@ -35,9 +35,9 @@
         <div class="footer__col">
             <p class="eyebrow">{{ __('site.footer.contact') }}</p>
             <ul class="footer__list">
-                <li><a href="mailto:{{ config('site.email') }}">{{ config('site.email') }}</a></li>
-                @foreach (config('site.socials') as $social)
-                    <li><a href="{{ $social['url'] }}" target="_blank" rel="noopener">{{ $social['name'] }} ↗</a></li>
+                <li><a href="mailto:{{ site_email() }}">{{ site_email() }}</a></li>
+                @foreach ($siteSocials as $social)
+                    <li><a href="{{ $social->url }}" target="_blank" rel="noopener">{{ $social->name }} ↗</a></li>
                 @endforeach
                 <li>{{ __('site.location') }}</li>
             </ul>

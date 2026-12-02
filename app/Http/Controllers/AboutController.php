@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Experience;
 use Illuminate\View\View;
 
 class AboutController extends Controller
@@ -15,12 +16,10 @@ class AboutController extends Controller
     {
         $profile = __('about.profile');
 
-        $experiences = self::withText('about.experiences', [
-            ['key' => 'alva', 'color' => 'blue', 'tags' => ['Adobe Photoshop', 'Adobe Illustrator', 'Artificial Intelligence', 'Digital Marketing']],
-            ['key' => 'ideafest', 'color' => 'orange', 'tags' => ['Project Management', 'Problem Solving', 'Technical Support', 'Teamwork']],
-            ['key' => 'delitopia', 'color' => 'yellow', 'tags' => ['Image Design', 'User Experience', 'Online Graphics', 'Logo Design']],
-            ['key' => 'yelo', 'color' => 'red', 'tags' => ['Landing Pages', 'Branding', 'Creative Development']],
-        ]);
+        // Pengalaman kerja diambil dari database (Admin → Pengalaman).
+        $experiences = Experience::query()->orderBy('sort_order')->orderBy('id')->get()
+            ->map(fn (Experience $experience) => $experience->toTimelineItem())
+            ->all();
 
         $education = self::withText('about.education', [
             ['key' => 'ciputra', 'color' => 'green'],
@@ -62,7 +61,7 @@ class AboutController extends Controller
     {
         return [
             ['value' => 2021, 'suffix' => '', 'label' => __('about.stats.since'), 'color' => 'yellow'],
-            ['value' => 4, 'suffix' => '', 'label' => __('about.stats.experience'), 'color' => 'orange'],
+            ['value' => Experience::query()->count(), 'suffix' => '', 'label' => __('about.stats.experience'), 'color' => 'orange'],
             ['value' => 3, 'suffix' => '', 'label' => __('about.stats.awards'), 'color' => 'red'],
             ['value' => 3, 'suffix' => '+', 'label' => __('about.stats.certificates'), 'color' => 'blue'],
         ];

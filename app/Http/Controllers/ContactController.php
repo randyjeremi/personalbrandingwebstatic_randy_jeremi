@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SocialLink;
 use Illuminate\View\View;
 
 class ContactController extends Controller
 {
     /**
-     * Halaman Kontak. Email & media sosial diambil dari config/site.php.
+     * Halaman Kontak. Email & media sosial diambil dari database (Admin → Pengaturan / Media Sosial).
      */
     public function index(): View
     {
-        $socials = config('site.socials');
+        $socials = SocialLink::query()->orderBy('sort_order')->orderBy('id')->get();
 
         $details = [
             ['label' => __('contact.details.location'), 'value' => __('site.location'), 'letter' => 'L', 'color' => 'yellow'],

@@ -20,6 +20,8 @@ return [
         'branding' => '品牌',
         'uiux' => 'UI/UX',
         'graphic' => '平面设计',
+        'web' => '网站',
+        'motion' => '动态设计',
     ],
 
     'projects' => [
@@ -91,4 +93,5 @@ return [
         ],
     ],
 
+    'search_placeholder' => '搜索标题、描述或技术（如 Figma）……',
 ];

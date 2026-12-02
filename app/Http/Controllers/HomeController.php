@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Blog;
+use App\Models\Portfolio;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -11,17 +13,17 @@ class HomeController extends Controller
      */
     public function index(): View
     {
-        // Ambil 3 karya unggulan dari data portofolio.
-        $projects = collect(PortfolioController::projects())
-            ->where('featured', true)
-            ->take(3)
-            ->values();
+        // 3 karya unggulan (is_featured). Jika kurang dari 3, dilengkapi dengan karya terbaru.
+        $projects = Portfolio::query()->with('technologies')->where('is_featured', true)->sorted('newest')->take(3)->get();
+        if ($projects->count() < 3) {
+            $projects = $projects->merge(
+                Portfolio::query()->with('technologies')->whereKeyNot($projects->modelKeys())
+                    ->sorted('newest')->take(3 - $projects->count())->get()
+            );
+        }
 
-        // Ambil 3 artikel terbaru (diurutkan dari tanggal terbaru).
-        $posts = collect(BlogController::posts())
-            ->sortByDesc('date')
-            ->take(3)
-            ->values();
+        // 3 artikel terbaru.
+        $posts = Blog::query()->with('category')->published()->sorted('newest')->take(3)->get();
 
         // Data tampilan keahlian. Judul & deskripsi diambil dari lang/{bahasa}/home.php.
         $services = collect([

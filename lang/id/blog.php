@@ -94,4 +94,16 @@ return [
         ],
     ],
 
+    'search_placeholder' => 'Cari judul, isi, atau kategori artikel...',
+
+    'comments' => [
+        'title' => 'Komentar',
+        'count' => '{0} Belum ada komentar|{1} 1 komentar|[2,*] :count komentar',
+        'empty' => 'Belum ada komentar. Jadilah yang pertama!',
+        'name' => 'Nama',
+        'email' => 'Email (tidak ditampilkan)',
+        'body' => 'Komentar',
+        'submit' => 'Kirim komentar',
+        'success' => 'Terima kasih! Komentar kamu sudah ditambahkan.',
+    ],
 ];

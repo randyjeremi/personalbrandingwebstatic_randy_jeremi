@@ -2,10 +2,16 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class LocalizationTest extends TestCase
 {
+    use RefreshDatabase;
+
+    /** Jalankan DatabaseSeeder sebelum tiap test. */
+    protected bool $seed = true;
+
     /**
      * Setiap halaman bisa dibuka di semua bahasa dan menampilkan teks bahasa tersebut.
      */

@@ -93,4 +93,16 @@ return [
         ],
     ],
 
+    'search_placeholder' => '搜索标题、内容或分类……',
+
+    'comments' => [
+        'title' => '评论',
+        'count' => '{0} 暂无评论|[1,*] :count 条评论',
+        'empty' => '还没有评论，来抢沙发吧！',
+        'name' => '姓名',
+        'email' => '邮箱（不公开）',
+        'body' => '评论',
+        'submit' => '发表评论',
+        'success' => '谢谢！你的评论已发布。',
+    ],
 ];

@@ -91,4 +91,20 @@ return [
         'portfolio' => 'Lihat Portofolio',
     ],
 
+    // Pencarian, filter, dan pengurutan di halaman daftar.
+    'list' => [
+        'search_label' => 'Kata kunci pencarian',
+        'search_button' => 'Cari',
+        'all_categories' => 'Semua kategori',
+        'sort_label' => 'Urutkan',
+        'reset' => 'Reset',
+        'results' => ':count hasil untuk “:q”',
+        'empty' => 'Tidak ada data yang cocok. Coba kata kunci atau kategori lain.',
+        'sorts' => [
+            'newest' => 'Terbaru',
+            'oldest' => 'Terlama',
+            'title_asc' => 'Judul A–Z',
+            'title_desc' => 'Judul Z–A',
+        ],
+    ],
 ];
