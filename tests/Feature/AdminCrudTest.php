@@ -23,12 +23,14 @@ class AdminCrudTest extends TestCase
         return User::query()->firstOrFail();
     }
 
-    public function test_seeder_fills_minimum_dummy_data(): void
+    public function test_seeder_fills_real_content_only(): void
     {
-        $this->assertGreaterThanOrEqual(1, Technology::query()->count());
+        // Seeder hanya berisi konten asli (tanpa data dummy Factory).
+        $this->assertSame(18, Technology::query()->count());
         $this->assertGreaterThanOrEqual(3, Category::query()->count());
-        $this->assertGreaterThanOrEqual(15, Portfolio::query()->count());
-        $this->assertGreaterThanOrEqual(25, Blog::query()->count());
+        $this->assertSame(6, Portfolio::query()->count());
+        $this->assertSame(5, Blog::query()->count());
+        $this->assertSame(0, Blog::query()->doesntHave('comments')->count());
         $this->assertSame(0, Portfolio::query()->doesntHave('technologies')->count());
     }
 
@@ -94,7 +96,9 @@ class AdminCrudTest extends TestCase
     public function test_search_sort_and_pagination(): void
     {
         $this->get('/portfolio?q=Linkara')->assertOk()->assertSee('Linkara Brandketing')->assertDontSee('HappyFresh UI/UX');
-        $this->get('/blog?page=2')->assertOk();
+        // Factory dipakai di test untuk membuat cukup banyak artikel agar ada halaman 2 (9 per halaman).
+        $extra = Blog::factory()->count(10)->create(['published_at' => '2020-01-01']);
+        $this->get('/blog?page=2')->assertOk()->assertSee($extra->first()->title);
 
         // Urutan A–Z harus kebalikan persis dari Z–A (tidak bergantung aturan huruf besar/kecil database).
         $asc = Portfolio::query()->sorted('title_asc')->pluck('title')->all();
@@ -130,6 +134,7 @@ class AdminCrudTest extends TestCase
 
     public function test_bulk_delete_all_only_hits_search_results(): void
     {
+        Blog::factory()->count(3)->create(['title' => 'Belajar Tipografi Dasar']);
         $matching = Blog::query()->search('Tipografi')->count();
         $total = Blog::query()->count();
 

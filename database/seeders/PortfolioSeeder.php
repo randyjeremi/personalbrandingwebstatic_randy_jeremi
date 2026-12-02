@@ -15,7 +15,7 @@ class PortfolioSeeder extends Seeder
      * Teks diambil dari lang/id/portfolio.php, gambar disalin dari public/images/portfolio/{slug}
      * ke storage publik (storage/app/public/portfolios/{slug}).
      */
-    private const PROJECTS = [
+    public const PROJECTS = [
         ['slug' => 'ah-bang-kopitiam-logo', 'category' => 'branding', 'date' => '2025-03-10', 'color' => 'red', 'variant' => 'rings', 'featured' => true,
             'tech' => ['Adobe Illustrator', 'Logo Design', 'Brand Identity', 'Illustration']],
         ['slug' => 'linkara-branding', 'category' => 'branding', 'date' => '2024-08-15', 'color' => 'blue', 'variant' => 'dots', 'featured' => true,
@@ -59,11 +59,6 @@ class PortfolioSeeder extends Seeder
 
             $portfolio->technologies()->attach($technologyIds->only($data['tech'])->values());
         }
-
-        // Data dummy dari Factory: masing-masing memakai 1–4 teknologi acak.
-        Portfolio::factory()->count(12)->create()->each(function (Portfolio $portfolio) use ($technologyIds) {
-            $portfolio->technologies()->attach($technologyIds->random(fake()->numberBetween(1, 4))->values());
-        });
     }
 
     /** Salin gambar proyek ke storage publik. Mengembalikan daftar path relatif. */

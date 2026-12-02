@@ -10,7 +10,7 @@ use Illuminate\Database\Seeder;
 class BlogSeeder extends Seeder
 {
     /** Artikel asli dari versi statis (teks di lang/id/blog.php). */
-    private const POSTS = [
+    public const POSTS = [
         ['slug' => 'beautiful-mess-proses-desain', 'category' => 'design', 'date' => '2026-05-02 09:00', 'read_time' => 4, 'variant' => 'dots'],
         ['slug' => 'belakang-panggung-ideafest-sub-2026', 'category' => 'experience', 'date' => '2026-09-05 09:00', 'read_time' => 5, 'variant' => 'lines'],
         ['slug' => 'ai-di-proses-kreatif', 'category' => 'ai', 'date' => '2026-07-14 09:00', 'read_time' => 6, 'variant' => 'bars'],
@@ -37,15 +37,9 @@ class BlogSeeder extends Seeder
             ]);
         }
 
-        // 20 artikel dummy dengan kategori acak dari kategori yang sudah ada.
-        Blog::factory()
-            ->count(20)
-            ->state(fn () => ['category_id' => $categories->random()])
-            ->create();
-
-        // Setiap artikel mendapat jumlah komentar yang berbeda-beda secara acak (0–8).
+        // Setiap artikel mendapat jumlah komentar yang berbeda-beda secara acak (1–8).
         Blog::query()->each(function (Blog $blog) {
-            BlogComment::factory()->count(fake()->numberBetween(0, 8))->create(['blog_id' => $blog->id]);
+            BlogComment::factory()->count(fake()->numberBetween(1, 8))->create(['blog_id' => $blog->id]);
         });
     }
 

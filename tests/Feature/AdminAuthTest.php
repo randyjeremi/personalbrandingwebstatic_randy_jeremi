@@ -42,7 +42,7 @@ class AdminAuthTest extends TestCase
         $this->delete('/admin/portfolios/bulk', ['all' => 1])->assertRedirect('/login');
 
         $this->assertModelExists($portfolio);
-        $this->assertSame(18, Portfolio::query()->count());
+        $this->assertSame(6, Portfolio::query()->count());
     }
 
     public function test_wrong_password_is_rejected_and_login_is_not_remembered(): void

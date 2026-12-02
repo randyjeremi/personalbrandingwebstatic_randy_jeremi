@@ -182,15 +182,17 @@ experiences      social_links      settings (key-value)      users (admin)
 | Seeder | Isi | Jumlah |
 |---|---|---|
 | `UserSeeder` | Akun admin (dari `.env`) | 1 |
-| `TechnologySeeder` | 18 teknologi nyata + 4 dari factory | 22 |
+| `TechnologySeeder` | 18 teknologi nyata | 18 |
 | `CategorySeeder` | Desain, Pengalaman, AI, Belajar, Tutorial | 5 |
-| `PortfolioSeeder` | 6 karya asli (teks dari `lang/id/portfolio.php`, gambar disalin ke storage) + 12 dari factory, **setiap karya punya 1–4 teknologi** | 18 |
-| `BlogSeeder` | 5 artikel asli (dikonversi ke Markdown) + 20 dari factory, **setiap artikel mendapat 0–8 komentar acak** | 25 artikel, ±100 komentar |
+| `PortfolioSeeder` | 6 karya asli (teks dari `lang/id/portfolio.php`, gambar disalin ke storage), **setiap karya punya teknologinya sendiri** | 6 |
+| `BlogSeeder` | 5 artikel asli (dikonversi ke Markdown), **setiap artikel mendapat 1–8 komentar acak dari `BlogCommentFactory`** | 5 artikel, ±20 komentar |
 | `ExperienceSeeder` | 4 pengalaman kerja | 4 |
 | `SocialLinkSeeder` | LinkedIn, Behance, Instagram, Pinterest, GitHub | 5 |
 | `SettingSeeder` | Email & foto profil | — |
 
-Factory membuat judul yang bermakna (mis. "Kopi Studio Rebranding", "5 Tips Tipografi untuk Pemula") dengan kategori, teknologi, dan tanggal acak, sehingga Search, Sort, Pagination, dan Relationship dapat diuji.
+Website hanya berisi **konten asli**; data dummy portofolio, artikel, dan teknologi sudah dihapus. `PortfolioFactory`, `BlogFactory`, dan `TechnologyFactory` tetap ada dan dipakai di feature test (misalnya membuat artikel tambahan untuk menguji pagination), sedangkan `BlogCommentFactory` mengisi komentar contoh.
+
+> Database lama yang masih berisi data dummy bisa dibersihkan dengan `php artisan content:remove-dummy`. Perintah ini hanya menghapus data dummy hasil seeder (data yang kamu tambahkan sendiri lewat admin tidak disentuh), dan komentar di artikel dummy dipindahkan ke artikel asli.
 
 ---
 
@@ -268,4 +270,4 @@ Seluruh kode sudah saya pelajari dan dapat saya jelaskan, termasuk alur route �
 
 ## Sumber Data
 
-Profil, pengalaman, dan sertifikasi diambil dari profil LinkedIn Randy Jeremi. Enam proyek portofolio adalah karya asli; artikel tambahan, komentar, dan sebagian proyek adalah data dummy dari Factory untuk keperluan pengujian.
+Profil, pengalaman, dan sertifikasi diambil dari profil LinkedIn Randy Jeremi. Enam proyek portofolio adalah karya asli; komentar adalah contoh yang dibuat oleh Factory.
