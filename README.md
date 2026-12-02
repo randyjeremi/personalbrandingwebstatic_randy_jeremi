@@ -117,6 +117,10 @@ Setiap halaman daftar admin memiliki: daftar data (tabel), tombol tambah, form t
 
 ## Desain Database & Relationship
 
+![EER Diagram database personal_branding](docs/erd-personal-branding.png)
+
+Diagram di atas dibuat dengan **MySQL Workbench** (Database → Reverse Engineer dari database `personal_branding`); file modelnya ada di [`docs/erd-personal-branding.mwb`](docs/erd-personal-branding.mwb). Tabel bawaan Laravel (cache, jobs, sessions, migrations, dll.) tidak ditampilkan.
+
 ```
 technologies ──< portfolio_technologies >── portfolios ──< portfolio_images
                      (pivot, many-to-many)
